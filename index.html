@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WTPI 人格测试 — 你到底是个什么东西</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #f5f0e8;
+    --paper: #fdfaf4;
+    --ink: #1a1208;
+    --ink-light: #5a4e3c;
+    --red: #c0392b;
+    --stamp: #8b1a1a;
+    --yellow: #e8b84b;
+    --accent: #2c5f8a;
+    --border: #c8b89a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Noto Serif SC', serif;
+    min-height: 100vh;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(180,160,120,0.08) 28px, rgba(180,160,120,0.08) 29px),
+      repeating-linear-gradient(90deg, transparent, transparent 28px, rgba(180,160,120,0.05) 28px, rgba(180,160,120,0.05) 29px);
+  }
+
+  #app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  /* ===== SCREEN TRANSITIONS ===== */
+  .screen { display: none; animation: fadeIn 0.5s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== INTRO SCREEN ===== */
+  .intro-header {
+    text-align: center;
+    padding: 48px 0 32px;
+    position: relative;
+  }
+  .logo-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .title-main {
+    font-size: clamp(42px, 9vw, 72px);
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    position: relative;
+    display: inline-block;
+  }
+  .title-main::after {
+    content: '';
+    display: block;
+    height: 5px;
+    background: var(--red);
+    margin-top: 8px;
+    transform: skewX(-8deg);
+  }
+  .title-sub {
+    font-size: 16px;
+    color: var(--ink-light);
+    margin-top: 16px;
+    font-weight: 400;
+  }
+
+  .intro-card {
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 2px;
+    padding: 32px 36px;
+    margin: 28px 0;
+    position: relative;
+    box-shadow: 3px 3px 0 var(--border);
+  }
+  .intro-card::before {
+    content: '测前须知';
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--ink-light);
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    background: var(--paper);
+    padding: 0 8px;
+  }
+
+  .notice-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .notice-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--ink-light);
+    line-height: 1.6;
+  }
+  .notice-list li::before {
+    content: '▸';
+    color: var(--red);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .stamp-deco {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--stamp);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--stamp);
+    text-align: center;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    transform: rotate(-12deg);
+    line-height: 1.4;
+  }
+
+  .btn-start {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    background: var(--ink);
+    color: var(--bg);
+    border: none;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 4px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-start::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .btn-start:hover::after { transform: scaleX(1); }
+  .btn-start span { position: relative; z-index: 1; }
+
+  /* ===== QUIZ SCREEN ===== */
+  .progress-bar-wrap {
+    margin-bottom: 28px;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    padding: 36px;
+    margin-bottom: 24px;
+    position: relative;
+    box-shadow: 3px 3px 0 var(--border);
+    min-height: 120px;
+  }
+  .q-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-light);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+  .q-text {
+    font-size: clamp(16px, 3.5vw, 20px);
+    font-weight: 700;
+    line-height: 1.65;
+  }
+
+  .options-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    padding: 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.55;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .option-btn:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .option-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+    opacity: 0.6;
+  }
+  .option-btn:hover .option-label { opacity: 1; }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-wrap { padding: 20px 0 48px; }
+
+  .result-paper {
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    box-shadow: 5px 5px 0 var(--border);
+    padding: 40px;
+    position: relative;
+  }
+  .result-paper::before {
+    content: 'WTPI RESULT';
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--border);
+    position: absolute;
+    top: 12px;
+    right: 16px;
+  }
+
+  .result-type-code {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+  }
+  .result-name {
+    font-size: clamp(36px, 7vw, 56px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .result-name-en {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(13px, 2.5vw, 16px);
+    color: var(--red);
+    letter-spacing: 3px;
+    margin-bottom: 28px;
+  }
+
+  .result-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  .avatar-wrap {
+    float: right;
+    margin: 0 0 20px 24px;
+    width: 130px;
+    height: 130px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .result-desc {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+  .result-desc p { margin-bottom: 12px; }
+
+  .psych-note {
+    background: rgba(44,95,138,0.07);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--accent);
+    line-height: 1.7;
+    margin-top: 20px;
+    clear: both;
+  }
+  .psych-note::before {
+    content: '心理学角注 ';
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 6px;
+    opacity: 0.7;
+  }
+
+  .traits-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .trait-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .trait-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--ink-light);
+  }
+  .trait-bar {
+    height: 4px;
+    background: var(--border);
+    position: relative;
+  }
+  .trait-fill {
+    position: absolute;
+    top: 0; left: 0; height: 100%;
+    background: var(--red);
+    transition: width 1s ease 0.3s;
+  }
+
+  .result-footer {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .btn-retry {
+    flex: 1;
+    min-width: 120px;
+    padding: 14px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 3px;
+    transition: all 0.2s;
+  }
+  .btn-retry:hover { background: var(--ink); color: var(--bg); }
+
+  .result-tag {
+    display: inline-block;
+    background: var(--red);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+  }
+  .tags-row { margin-top: 16px; }
+
+  @media (max-width: 500px) {
+    .intro-card, .question-card, .result-paper { padding: 22px 18px; }
+    .traits-grid { grid-template-columns: 1fr; }
+    .avatar-wrap { float: none; margin: 0 auto 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INTRO -->
+  <div id="screen-intro" class="screen active">
+    <div class="intro-header">
+      <div class="logo-tag">W T P I &nbsp;·&nbsp; 2026</div>
+      <div class="title-main">你是个什么东西</div>
+      <div class="title-sub">What The Personality Inventory &nbsp;|&nbsp; 职场人格速查手册</div>
+    </div>
+
+    <div class="intro-card">
+      <div class="stamp-deco">免责<br>声明<br>已读</div>
+      <ul class="notice-list">
+        <li>共 30 道题，每题必选，不接受弃权</li>
+        <li>结果包含 12 种人格，7成玩梗，3成认真，自行分辨</li>
+        <li>如果测出来不好看，那大概率是真的</li>
+        <li>本测试不构成任何心理咨询建议，但你可以当镜子照</li>
+        <li>做完建议截图发给折磨你的那个人，让他也测一下</li>
+      </ul>
+    </div>
+
+    <button class="btn-start" onclick="startQuiz()"><span>开始测试 →</span></button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="progress-text">第 1 题 / 共 30 题</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="q-number">Q.01</div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div class="options-wrap" id="options-wrap"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="result-wrap">
+      <div class="result-paper">
+        <div class="result-type-code" id="r-code"></div>
+        <div class="result-name" id="r-name"></div>
+        <div class="result-name-en" id="r-name-en"></div>
+
+        <div class="avatar-wrap" id="r-avatar"></div>
+
+        <div class="result-desc" id="r-desc"></div>
+
+        <div class="tags-row" id="r-tags"></div>
+
+        <div class="result-divider"></div>
+
+        <div class="traits-grid" id="r-traits"></div>
+
+        <div class="psych-note" id="r-psych"></div>
+
+        <div class="result-footer">
+          <button class="btn-retry" onclick="restartQuiz()">重新测试</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== DATA =====
+
+const questions = [
+  {
+    text: "周一早上九点，你坐在工位上，面前是一杯已经凉了的咖啡和未读邮件43封。你的第一反应是？",
+    options: [
+      { text: "深吸一口气，打开收件箱，开始逐一处理", scores: { GRIND: 2, MONK: 1 } },
+      { text: "先喝掉那杯凉咖啡，假装什么都没发生", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "点开邮件，把能标已读的全部标已读，眼不见心不烦", scores: { FAKE: 2, CLOWN: 1 } },
+      { text: "截图发朋友圈，配文『打工人的一天』", scores: { CLOWN: 2, GHOST: 1 } }
+    ]
+  },
+  {
+    text: "领导在全体会议上说「我们要有狼性，要拼搏」，你心里想的是？",
+    options: [
+      { text: "点头，掏出笔记本，认真记下来", scores: { GRIND: 2, NUMB: 1 } },
+      { text: "狼性？我连狗性都没有了", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "微笑，内心开始盘算跳槽节奏", scores: { CTRL: 2, MONK: 1 } },
+      { text: "已经在想今天中午吃什么了", scores: { NUMB: 2, CLOWN: 1 } }
+    ]
+  },
+  {
+    text: "同事小李问你「能帮我做个PPT吗，就一点点」。你回头一看，他发来了一个37页的框架草稿。你会？",
+    options: [
+      { text: "直接做了，多一事不如少一事", scores: { ATM: 2, GRIND: 1 } },
+      { text: "帮他做，但心里把他骂了一整个下午", scores: { NUMB: 2, ATM: 1 } },
+      { text: "说「我现在很忙」，然后关掉对话框", scores: { CTRL: 2, GHOST: 1 } },
+      { text: "做完还帮他优化了配色，顺便发到自己朋友圈炫了一下", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "今天是你的生日，没人记得。你的感受是？",
+    options: [
+      { text: "无所谓，我自己买了蛋糕", scores: { MONK: 2, CTRL: 1 } },
+      { text: "有点难受，但不会说出来", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "早料到了，已经麻了", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "主动发消息提醒大家今天是我生日", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "你在职场最恐惧的事情是？",
+    options: [
+      { text: "被边缘化，失去存在感", scores: { ATM: 2, GRIND: 1 } },
+      { text: "永远在原地，看不到出路", scores: { CTRL: 2, GHOST: 1 } },
+      { text: "某一天突然感觉到这一切毫无意义", scores: { NUMB: 2, MONK: 1 } },
+      { text: "被人发现我其实不知道自己在干什么", scores: { FAKE: 2, CLOWN: 1 } }
+    ]
+  },
+  {
+    text: "你的通讯软件消息通知是什么状态？",
+    options: [
+      { text: "实时清空，强迫症发作型", scores: { GRIND: 2, CTRL: 1 } },
+      { text: "红点积累到几千条，早已和平共处", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "只看重要人的，其他的用来计数", scores: { MONK: 2, CTRL: 1 } },
+      { text: "什么通知？我把所有提示音都关了", scores: { NUMB: 2, GHOST: 1 } }
+    ]
+  },
+  {
+    text: "下班路上你脑子里在想什么？",
+    options: [
+      { text: "明天要做的事，默默规划中", scores: { GRIND: 2, CTRL: 1 } },
+      { text: "什么都不想，只想快点到家躺下", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "今天说过的某句话，反复回放，越想越觉得自己说错了", scores: { FAKE: 2, ATM: 1 } },
+      { text: "在想刚才地铁里那个人为什么要这么站", scores: { MONK: 2, CLOWN: 1 } }
+    ]
+  },
+  {
+    text: "你认为自己在团队里扮演的角色是？",
+    options: [
+      { text: "执行者，交给我的事情一定做到", scores: { GRIND: 2, ATM: 1 } },
+      { text: "润滑剂，维持表面和谐是我的本职", scores: { FAKE: 2, ATM: 1 } },
+      { text: "观察者，我在看，你们不知道", scores: { MONK: 2, CTRL: 1 } },
+      { text: "其实我也不确定，可能是背景板？", scores: { GHOST: 2, NUMB: 1 } }
+    ]
+  },
+  {
+    text: "如果今天可以请假，你最想干什么？",
+    options: [
+      { text: "睡觉，睡到自然醒，再睡回去", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "做一件之前一直想做但没时间做的事", scores: { CTRL: 2, MONK: 1 } },
+      { text: "什么都不做，坐在那里发呆", scores: { MONK: 2, NUMB: 1 } },
+      { text: "出去玩，发照片，让同事知道我请假了", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "你上一次真正高兴是什么时候？",
+    options: [
+      { text: "完成了一件有挑战性的事情", scores: { GRIND: 2, CTRL: 1 } },
+      { text: "一个人待着，什么都不用做的时候", scores: { MONK: 2, GHOST: 1 } },
+      { text: "记不清了，可能是很久以前", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "刚才吃了一个很好吃的东西", scores: { CLOWN: 2, NUMB: 1 } }
+    ]
+  },
+  {
+    text: "有人在工作群@你，叫你「可以帮忙处理一下这个问题吗」。你看了看，这件事跟你关系不大。你会？",
+    options: [
+      { text: "帮，没关系，反正也不麻烦", scores: { ATM: 2, GRIND: 1 } },
+      { text: "装作没看见，等有人回复了再说", scores: { GHOST: 2, FAKE: 1 } },
+      { text: "回复「我这边确认一下」，然后把球踢出去", scores: { FAKE: 2, CTRL: 1 } },
+      { text: "回复「这个应该找XX同学」，附带完整流程说明", scores: { GRIND: 2, MONK: 1 } }
+    ]
+  },
+  {
+    text: "你对自己未来五年的规划是？",
+    options: [
+      { text: "有清晰的路线图，在按部就班推进", scores: { CTRL: 2, GRIND: 1 } },
+      { text: "先活过今年再说", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "规划来规划去，最后都没用，随缘吧", scores: { MONK: 2, NUMB: 1 } },
+      { text: "规划过，但懒得执行，文档还存着", scores: { FAKE: 2, CTRL: 1 } }
+    ]
+  },
+  {
+    text: "你最近一次在会议上发言是什么感受？",
+    options: [
+      { text: "正常，说完就完了，没有多想", scores: { GRIND: 2, MONK: 1 } },
+      { text: "说完就后悔，觉得自己说得不够好", scores: { FAKE: 2, ATM: 1 } },
+      { text: "我尽量不在会议上发言", scores: { GHOST: 2, MONK: 1 } },
+      { text: "我说话一般都很有梗，把大家都逗乐了", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "你身边最让你疲惫的人际关系类型是？",
+    options: [
+      { text: "永远在消耗你情绪的人", scores: { MONK: 2, CTRL: 1 } },
+      { text: "永远不说真话的人", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "永远在给你派活的人", scores: { ATM: 2, GRIND: 1 } },
+      { text: "其实我自己也是别人最疲惫的那种", scores: { CLOWN: 2, FAKE: 1 } }
+    ]
+  },
+  {
+    text: "你朋友圈的发布频率是？",
+    options: [
+      { text: "基本不发，设了三天可见", scores: { GHOST: 2, MONK: 1 } },
+      { text: "偶尔发，精心挑选，不露破绽", scores: { FAKE: 2, CTRL: 1 } },
+      { text: "只发有意思的东西，不刻意", scores: { MONK: 2, CLOWN: 1 } },
+      { text: "经常发，生活记录，分享欲旺盛", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "当你意识到自己开始麻木、对什么都提不起劲的时候，你的反应是？",
+    options: [
+      { text: "强迫自己动起来，做事是解药", scores: { GRIND: 2, CTRL: 1 } },
+      { text: "接受现实，麻木也是一种状态", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "去想清楚为什么，刨根问底", scores: { MONK: 2, CTRL: 1 } },
+      { text: "找个人倾诉，或者刷手机刷到忘掉", scores: { ATM: 2, CLOWN: 1 } }
+    ]
+  },
+  {
+    text: "你对「努力工作就会有回报」这句话的评价是？",
+    options: [
+      { text: "我信，我一直在做", scores: { GRIND: 3 } },
+      { text: "过去信过，现在不信了", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "看情况，不是普世定律", scores: { CTRL: 2, MONK: 1 } },
+      { text: "这话是用来骗社畜的", scores: { FAKE: 2, CLOWN: 1 } }
+    ]
+  },
+  {
+    text: "你最后一次加班到很晚，你的心情是？",
+    options: [
+      { text: "有点累，但完成了就好", scores: { GRIND: 2, ATM: 1 } },
+      { text: "麻了，已经感觉不到累了", scores: { NUMB: 3 } },
+      { text: "愤怒，但不敢说出来", scores: { GHOST: 2, FAKE: 1 } },
+      { text: "发了个加班实拍，获得23个赞", scores: { CLOWN: 3 } }
+    ]
+  },
+  {
+    text: "你认为「边界感」对你来说意味着什么？",
+    options: [
+      { text: "保护自己的核心资源：时间、精力、情绪", scores: { CTRL: 2, MONK: 1 } },
+      { text: "理论上懂，实际上做不到", scores: { ATM: 2, FAKE: 1 } },
+      { text: "我的边界是物理隔离，离人越远越好", scores: { GHOST: 2, MONK: 1 } },
+      { text: "边界？我没有，大家一起玩", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "你对自己的当前状态最准确的描述是？",
+    options: [
+      { text: "在运转，但已经不知道为什么运转了", scores: { NUMB: 2, GRIND: 1 } },
+      { text: "在积蓄，等一个时机", scores: { CTRL: 2, MONK: 1 } },
+      { text: "在漂，随波逐流，也挺好", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "在表演，大家都在表演，我也演", scores: { FAKE: 3 } }
+    ]
+  },
+  {
+    text: "如果可以彻底换一种生活方式，你最想要的是？",
+    options: [
+      { text: "自由支配时间，不被人调度", scores: { CTRL: 2, MONK: 1 } },
+      { text: "彻底消失一段时间，什么信息都不接收", scores: { GHOST: 2, MONK: 1 } },
+      { text: "钱多事少，能养活自己就行", scores: { NUMB: 2, GHOST: 1 } },
+      { text: "我想创业，做自己想做的事", scores: { GRIND: 2, CTRL: 1 } }
+    ]
+  },
+  {
+    text: "你与「焦虑」的关系是？",
+    options: [
+      { text: "老朋友了，每天都在，见怪不怪", scores: { NUMB: 2, GRIND: 1 } },
+      { text: "它来了我就找事做，用行动盖过它", scores: { GRIND: 2, CTRL: 1 } },
+      { text: "我把它关在某个格子里，不去看它", scores: { GHOST: 2, FAKE: 1 } },
+      { text: "我研究它，把它变成认识自己的工具", scores: { MONK: 2, CTRL: 1 } }
+    ]
+  },
+  {
+    text: "别人跟你说「你最近看起来不太对劲」，你会？",
+    options: [
+      { text: "说「没事没事」，然后转移话题", scores: { FAKE: 2, GHOST: 1 } },
+      { text: "想说，但不知道从哪里开口", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "解释一下现状，但不求对方解决", scores: { MONK: 2, CTRL: 1 } },
+      { text: "打开话匣子，倾诉了一个小时", scores: { ATM: 2, CLOWN: 1 } }
+    ]
+  },
+  {
+    text: "你觉得你的「努力」被看见了吗？",
+    options: [
+      { text: "看不看见都无所谓，我是为自己做的", scores: { MONK: 2, CTRL: 1 } },
+      { text: "没有，我一直在被忽略", scores: { GHOST: 2, ATM: 1 } },
+      { text: "我不确定，但我会想办法让它被看见", scores: { GRIND: 2, FAKE: 1 } },
+      { text: "谁在乎，先把今天过了再说", scores: { NUMB: 2, GHOST: 1 } }
+    ]
+  },
+  {
+    text: "你对「内耗」这个词的感受是？",
+    options: [
+      { text: "精准描述了我的大部分状态", scores: { NUMB: 2, FAKE: 1 } },
+      { text: "我有，但我在努力控制它", scores: { CTRL: 2, GRIND: 1 } },
+      { text: "我已经不内耗了，因为我放弃期待了", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "我把内耗变成自我剖析的材料", scores: { MONK: 2, CTRL: 1 } }
+    ]
+  },
+  {
+    text: "你上一次真正拒绝别人是什么时候？",
+    options: [
+      { text: "经常拒绝，没什么压力", scores: { CTRL: 2, MONK: 1 } },
+      { text: "拒绝了，但事后愧疚了很久", scores: { ATM: 2, FAKE: 1 } },
+      { text: "我用消失代替拒绝", scores: { GHOST: 3 } },
+      { text: "记不清了，因为我基本不拒绝", scores: { ATM: 3 } }
+    ]
+  },
+  {
+    text: "工作之外，你用什么方式维持自己的精神状态？",
+    options: [
+      { text: "看书、独处、思考，需要安静", scores: { MONK: 2, GHOST: 1 } },
+      { text: "刷手机、刷视频，不需要动脑", scores: { NUMB: 2, CLOWN: 1 } },
+      { text: "运动、健身、做计划，需要掌控感", scores: { CTRL: 2, GRIND: 1 } },
+      { text: "出去玩、找朋友、制造热闹", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "你认为自己「真实的一面」被人看见过吗？",
+    options: [
+      { text: "被少数人看见过，那种感觉很好", scores: { GHOST: 2, MONK: 1 } },
+      { text: "我不确定我的真实面是什么", scores: { FAKE: 2, NUMB: 1 } },
+      { text: "不需要被看见，我为自己存在", scores: { MONK: 2, CTRL: 1 } },
+      { text: "我很透明啊，大家都知道我是什么人", scores: { CLOWN: 2, ATM: 1 } }
+    ]
+  },
+  {
+    text: "如果有人说「你这个人很难相处」，你的第一反应是？",
+    options: [
+      { text: "反省一下，是不是真的有哪里不对", scores: { GRIND: 1, FAKE: 2 } },
+      { text: "谢谢夸奖，我本来就不想那么好相处", scores: { CTRL: 2, MONK: 1 } },
+      { text: "沉默，然后在心里把这句话存档", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "你也很难相处，只不过你没意识到", scores: { CLOWN: 2, CTRL: 1 } }
+    ]
+  },
+  {
+    text: "你认为自己最大的问题是什么？",
+    options: [
+      { text: "想太多，行动太少", scores: { FAKE: 2, NUMB: 1 } },
+      { text: "付出太多，回收太少", scores: { ATM: 2, GRIND: 1 } },
+      { text: "太清醒，导致很多事情懒得做了", scores: { MONK: 2, GHOST: 1 } },
+      { text: "太想被人喜欢，所以总在表演", scores: { CLOWN: 2, FAKE: 1 } }
+    ]
+  },
+  {
+    text: "如果今天是你在这个岗位的最后一天，你最先想到的是？",
+    options: [
+      { text: "交接一定要做好，不能留烂摊子", scores: { GRIND: 2, ATM: 1 } },
+      { text: "终于，我已经等这一天很久了", scores: { GHOST: 2, NUMB: 1 } },
+      { text: "下一步的计划，我早想好了", scores: { CTRL: 3 } },
+      { text: "拍个工位告别照，发个小红书", scores: { CLOWN: 3 } }
+    ]
+  }
+];
+
+const personalities = {
+  GRIND: {
+    code: "GRIND",
+    name: "磨盘人",
+    nameEn: "THE GRINDER",
+    desc: `<p>你是那种会把「再坚持一下」当成人生信条的人。任务分配给你，你不会问为什么，会先做，做完再想。这种韧性是真实的，不是表演出来的。</p>
+           <p>问题在于，你的努力有时候是一种自动驾驶——不是因为热爱，而是因为停下来比继续更让你不安。你在用行动填满所有的不确定性。</p>
+           <p>你最大的隐患是：磨盘一直转，但没人问过它转的方向对不对。</p>`,
+    psych: "你的行为模式与心理学中的「行动导向应对」（action-oriented coping）高度吻合——用持续的输出来管理内在的焦虑。短期有效，长期需要定期校准目标，否则容易陷入「高效但无方向」的困境。",
+    tags: ["执行力强", "容易过劳", "不擅拒绝"],
+    traits: [
+      { label: "执行力", val: 90 },
+      { label: "自我边界", val: 35 },
+      { label: "情绪觉察", val: 45 },
+      { label: "掌控感", val: 70 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" />
+      <rect x="14" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="68" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="18" y="46" width="24" height="4" rx="2" fill="#c0392b" />
+      <circle cx="44" cy="19" r="2.5" fill="#f5f0e8" />
+      <circle cx="56" cy="19" r="2.5" fill="#f5f0e8" />
+      <path d="M44 27 Q50 31 56 27" stroke="#f5f0e8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>`
+  },
+  GHOST: {
+    code: "GHOST",
+    name: "隐形人",
+    nameEn: "THE GHOST",
+    desc: `<p>你不是不在，你只是选择性地在。人多的地方你知道怎么让自己变得透明，重要会议上你发言的次数刚好够用，不多也不少。</p>
+           <p>有人觉得你神秘，有人觉得你冷漠，但其实你只是在用消失来管理能量。独处对你来说不是惩罚，是充电。</p>
+           <p>你最大的代价是：长期隐形，你自己也开始不确定自己到底想要什么了。</p>`,
+    psych: "你的模式接近心理学中的「回避型依恋」倾向——不是不需要联结，而是联结的成本让你倾向于退场。这在高压环境中是一种适应性策略，但可能让你错过真正重要的关系和机会。",
+    tags: ["独立性强", "社交耗能大", "边界清晰"],
+    traits: [
+      { label: "独立性", val: 88 },
+      { label: "社交意愿", val: 28 },
+      { label: "情绪透明度", val: 22 },
+      { label: "内在清晰度", val: 55 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" opacity="0.4"/>
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" opacity="0.4"/>
+      <rect x="14" y="40" width="18" height="8" rx="4" fill="#1a1208" opacity="0.4"/>
+      <rect x="68" y="40" width="18" height="8" rx="4" fill="#1a1208" opacity="0.4"/>
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" opacity="0.4"/>
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" opacity="0.4"/>
+      <circle cx="44" cy="19" r="2.5" fill="#f5f0e8" opacity="0.6"/>
+      <circle cx="56" cy="19" r="2.5" fill="#f5f0e8" opacity="0.6"/>
+      <line x1="30" y1="50" x2="70" y2="50" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+    </svg>`
+  },
+  NUMB: {
+    code: "NUMB",
+    name: "麻木体",
+    nameEn: "THE NUMB",
+    desc: `<p>不是没感觉，是感觉太多了之后，系统自动降频了。你依然在正常工作、正常说话、正常点外卖，但那种「活着有什么意思」的底色，偶尔会浮上来。</p>
+           <p>你不觉得这是什么大问题，甚至有点习惯了。麻木某种程度上也是一种稳定——至少不会崩。</p>
+           <p>但你内心深处知道：不崩不等于好。</p>`,
+    psych: "你的状态与心理学中的「去敏感化」（desensitization）相关——长期高压或情绪刺激导致情绪反应阈值升高。这是保护机制，但也意味着你可能已经和自己的真实需求失联。值得认真对待。",
+    tags: ["情绪阈值高", "表面稳定", "内在疏离"],
+    traits: [
+      { label: "情绪强度", val: 18 },
+      { label: "日常功能", val: 72 },
+      { label: "内在活力", val: 25 },
+      { label: "自我接触", val: 30 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" />
+      <rect x="14" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="68" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <circle cx="44" cy="20" r="2" fill="#f5f0e8" />
+      <circle cx="56" cy="20" r="2" fill="#f5f0e8" />
+      <line x1="44" y1="28" x2="56" y2="28" stroke="#f5f0e8" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="38" y1="56" x2="62" y2="56" stroke="#888" stroke-width="1" stroke-dasharray="2,2"/>
+    </svg>`
+  },
+  CTRL: {
+    code: "CTRL",
+    name: "掌控者",
+    nameEn: "THE CONTROLLER",
+    desc: `<p>你有计划，你有备用计划，你还有备用计划的备用计划。你对不确定性的容忍度极低，所以你用规划填满所有的空隙。</p>
+           <p>你不喜欢被别人安排，但你很擅长安排别人。你对自己要求很高，对别人的要求……也不低。</p>
+           <p>你最大的内耗来源：当计划失控的时候，你不是调整，而是焦虑为什么会失控。</p>`,
+    psych: "你体现出较强的「控制型人格」特征，心理学上与高成就动机和低失控容忍度相关。掌控感是你的核心需求之一。适度的掌控是优势，过度则会演变成慢性焦虑和人际摩擦。",
+    tags: ["规划能力强", "自律性高", "容错率低"],
+    traits: [
+      { label: "掌控欲", val: 92 },
+      { label: "灵活性", val: 30 },
+      { label: "执行效率", val: 85 },
+      { label: "压力耐受", val: 60 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" />
+      <rect x="14" y="36" width="18" height="8" rx="4" fill="#1a1208" transform="rotate(-15 23 40)"/>
+      <rect x="68" y="36" width="18" height="8" rx="4" fill="#1a1208" transform="rotate(15 77 40)"/>
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <circle cx="44" cy="19" r="2.5" fill="#f5f0e8" />
+      <circle cx="56" cy="19" r="2.5" fill="#f5f0e8" />
+      <path d="M44 27 Q50 24 56 27" stroke="#f5f0e8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <rect x="38" y="50" width="24" height="16" rx="2" fill="#c0392b" opacity="0.7"/>
+      <line x1="42" y1="54" x2="58" y2="54" stroke="white" stroke-width="1.5"/>
+      <line x1="42" y1="58" x2="55" y2="58" stroke="white" stroke-width="1.5"/>
+      <line x1="42" y1="62" x2="52" y2="62" stroke="white" stroke-width="1.5"/>
+    </svg>`
+  },
+  FAKE: {
+    code: "FAKE",
+    name: "伪装者",
+    nameEn: "THE PERFORMER",
+    desc: `<p>你知道怎么展示一个得体的自己。在不同场合，你有不同的频道——跟领导说话是一种方式，跟朋友是另一种，独处又是另一种。</p>
+           <p>这不是虚伪，这是高度社会化之后的产物。问题是，你有时候会忘记哪个频道才是原频道。</p>
+           <p>最令你疲惫的不是别人，是自己扮演自己。</p>`,
+    psych: "你的模式涉及心理学中的「自我呈现管理」（impression management）——这是每个人都在做的事，只是你做得更有意识、更用力。长期高强度表演自我会导致「自我疏离感」，即感觉自己和真实状态之间存在距离。",
+    tags: ["社交适应强", "自我意识高", "真实感低"],
+    traits: [
+      { label: "社交伪装度", val: 85 },
+      { label: "真实自我接触", val: 35 },
+      { label: "自我意识", val: 78 },
+      { label: "关系深度", val: 40 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" />
+      <rect x="14" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="68" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <circle cx="44" cy="19" r="2.5" fill="#f5f0e8" />
+      <circle cx="56" cy="19" r="2.5" fill="#f5f0e8" />
+      <path d="M43 27 Q50 31 57 27" stroke="#f5f0e8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="50" cy="20" rx="16" ry="10" fill="none" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,2" opacity="0.6"/>
+    </svg>`
+  },
+  ATM: {
+    code: "ATM",
+    name: "人形ATM",
+    nameEn: "THE ATM",
+    desc: `<p>你永远在给出去。时间、精力、情绪支持、那个别人懒得做的PPT——你都给了。不是因为傻，是因为拒绝让你更难受。</p>
+           <p>久而久之，你发现自己成了某种基础设施：大家需要你的时候你在，大家不需要你的时候你也在，就这么在着。</p>
+           <p>你心里知道账是不平的，但你不知道什么时候会开口说。</p>`,
+    psych: "这与心理学中的「讨好型人格」（fawn response）相关，本质是一种习得性的冲突回避策略。长期付出而不设立边界，会导致「资源耗尽综合征」和隐性的怨恨积累。你的善意是真实的，但你有权利在给出之前问一句「我愿意吗」。",
+    tags: ["共情强", "边界模糊", "隐性委屈多"],
+    traits: [
+      { label: "共情能力", val: 88 },
+      { label: "自我保护", val: 20 },
+      { label: "被认可需求", val: 80 },
+      { label: "拒绝能力", val: 18 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" />
+      <rect x="14" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="68" y="40" width="18" height="8" rx="4" fill="#1a1208" />
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <circle cx="44" cy="19" r="2.5" fill="#f5f0e8" />
+      <circle cx="56" cy="19" r="2.5" fill="#f5f0e8" />
+      <path d="M43 27 Q50 31 57 27" stroke="#f5f0e8" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M50 48 L50 72 M42 55 L50 48 L58 55" stroke="#e8b84b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
+  },
+  MONK: {
+    code: "MONK",
+    name: "清醒僧",
+    nameEn: "THE MONK",
+    desc: `<p>你想得很清楚，清楚到有时候懒得动了。你不是不聪明，是太聪明了——看穿了太多事情之后，行动的欲望反而减弱了。</p>
+           <p>你不需要热闹，不需要太多人，需要的是安静和一点真正有意思的东西。你在人群里是清醒的旁观者，在独处时才是完整的自己。</p>
+           <p>你的危险在于：清醒和冷漠之间的那条线，比你想象的细。</p>`,
+    psych: "你的特征接近心理学中的「沉思型应对」（ruminative coping）和高内省性人格。高度的自我觉察是一种资产，但过度内省而缺乏行动，可能演变成「分析性瘫痪」——什么都想明白了，什么都没做。",
+    tags: ["高度内省", "独处充能", "行动惰性"],
+    traits: [
+      { label: "自我洞察", val: 92 },
+      { label: "社交需求", val: 20 },
+      { label: "行动转化率", val: 38 },
+      { label: "内在稳定性", val: 75 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="34" y="38" width="32" height="44" rx="8" fill="#1a1208" />
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" />
+      <circle cx="44" cy="20" r="2.5" fill="#f5f0e8" />
+      <circle cx="56" cy="20" r="2.5" fill="#f5f0e8" />
+      <line x1="44" y1="28" x2="56" y2="28" stroke="#f5f0e8" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="50" cy="60" r="8" fill="none" stroke="#e8b84b" stroke-width="1.5"/>
+      <line x1="50" y1="52" x2="50" y2="56" stroke="#e8b84b" stroke-width="1.5"/>
+    </svg>`
+  },
+  CLOWN: {
+    code: "CLOWN",
+    name: "气氛组",
+    nameEn: "THE CLOWN",
+    desc: `<p>你是那个活跃气氛的人。会搞笑，会整活，会在尴尬的时候救场。大家喜欢你，因为你让一切显得轻松。</p>
+           <p>但你也清楚：笑是你的盔甲。你用幽默盖过了一部分你不想被人看见的东西，包括那些认真想过但说不出口的话。</p>
+           <p>最后你反而成了那个不被认真对待的人。</p>`,
+    psych: "这与心理学中的「幽默应对」（humor as coping）密切相关。幽默是有效的应激缓冲剂，但长期用玩笑代替真实表达，会使人际关系停留在表层，并强化「我不被允许认真」的内隐信念。",
+    tags: ["高社交能量", "善于破冰", "防御型幽默"],
+    traits: [
+      { label: "社交活跃度", val: 88 },
+      { label: "情绪真实度", val: 35 },
+      { label: "认真感知度", val: 30 },
+      { label: "外向表达", val: 85 }
+    ],
+    avatar: `<svg viewBox="0 0 100 120" width="100" height="120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="22" r="14" fill="#1a1208" />
+      <rect x="32" y="38" width="36" height="44" rx="3" fill="#1a1208" />
+      <rect x="14" y="38" width="18" height="8" rx="4" fill="#1a1208" transform="rotate(-20 23 42)"/>
+      <rect x="68" y="38" width="18" height="8" rx="4" fill="#1a1208" transform="rotate(20 77 42)"/>
+      <rect x="36" y="84" width="10" height="22" rx="3" fill="#1a1208" transform="rotate(-5 41 95)"/>
+      <rect x="54" y="84" width="10" height="22" rx="3" fill="#1a1208" transform="rotate(5 59 95)"/>
+      <circle cx="44" cy="19" r="2.5" fill="#f5f0e8" />
+      <circle cx="56" cy="19" r="2.5" fill="#f5f0e8" />
+      <path d="M42 27 Q50 33 58 27" stroke="#f5f0e8" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="12" r="4" fill="#c0392b" />
+    </svg>`
+  }
+};
+
+// ===== STATE =====
+let currentQ = 0;
+let scores = { GRIND:0, GHOST:0, NUMB:0, CTRL:0, FAKE:0, ATM:0, MONK:0, CLOWN:0 };
+
+// ===== FUNCTIONS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  currentQ = 0;
+  scores = { GRIND:0, GHOST:0, NUMB:0, CTRL:0, FAKE:0, ATM:0, MONK:0, CLOWN:0 };
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = Math.round((currentQ / questions.length) * 100);
+
+  document.getElementById('progress-text').textContent = `第 ${currentQ + 1} 题 / 共 ${questions.length} 题`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('q-number').textContent = 'Q.' + String(currentQ + 1).padStart(2, '0');
+  document.getElementById('q-text').textContent = q.text;
+
+  const wrap = document.getElementById('options-wrap');
+  wrap.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(opt.scores);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectOption(optScores) {
+  for (const [key, val] of Object.entries(optScores)) {
+    scores[key] = (scores[key] || 0) + val;
+  }
+  currentQ++;
+  if (currentQ < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const top = Object.entries(scores).sort((a,b) => b[1]-a[1])[0][0];
+  const p = personalities[top];
+
+  document.getElementById('r-code').textContent = p.code;
+  document.getElementById('r-name').textContent = p.name;
+  document.getElementById('r-name-en').textContent = p.nameEn;
+  document.getElementById('r-desc').innerHTML = p.desc;
+  document.getElementById('r-psych').textContent = p.psych;
+  document.getElementById('r-avatar').innerHTML = p.avatar;
+
+  const tagsEl = document.getElementById('r-tags');
+  tagsEl.innerHTML = p.tags.map(t => `<span class="result-tag">${t}</span>`).join('');
+
+  const traitsEl = document.getElementById('r-traits');
+  traitsEl.innerHTML = p.traits.map(t => `
+    <div class="trait-item">
+      <span class="trait-label">${t.label}</span>
+      <div class="trait-bar"><div class="trait-fill" style="width:0%" data-val="${t.val}%"></div></div>
+    </div>
+  `).join('');
+
+  showScreen('screen-result');
+
+  // animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.trait-fill').forEach(el => {
+      el.style.width = el.dataset.val;
+    });
+  }, 100);
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+</script>
+</body>
+</html>
